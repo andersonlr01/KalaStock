@@ -1,0 +1,10 @@
+bin/
+obj/
+*.db*
+.vs/
+.env
+*.user
+*.suo
+.idea/
+TestResults/
+*.pubxml.user
