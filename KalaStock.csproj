@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <SqlServer Condition="'$(SqlServer)' == ''">false</SqlServer>
+    <DefineConstants Condition="'$(SqlServer)' == 'true'">$(DefineConstants);SQLSERVER</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.11"/>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.11" Condition="'$(SqlServer)' == 'true'"/>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0"/>
+  </ItemGroup>
+</Project>

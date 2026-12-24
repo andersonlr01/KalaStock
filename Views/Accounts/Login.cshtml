@@ -1,0 +1,18 @@
+@{bool reg=ViewBag.Register;}
+<!doctype html><html lang="en" dir="ltr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KalaStock | Account</title>
+<link rel="stylesheet" href="/bootstrap.min.css"><link rel="stylesheet" href="/site.css"></head>
+<body class="entry"><main class="panel mx-auto">
+<div class="brand"><i></i> KalaStock</div>
+<h1 class="my-4">@(reg?"Create account":"Sign in")</h1>
+@if(ViewBag.First){<p class="alert alert-info">Administrator account</p>}
+@if(TempData["Error"] is string error){<p class="alert alert-danger">@error</p>}
+<form method="post" action="/login" asp-antiforgery="true">
+<input type="hidden" name="register" value="@(reg?"true":"false")">
+<label>Username<input class="form-control" dir="ltr" name="name" required minlength="3" maxlength="40" autocomplete="username"></label>
+<label>Password (10+ characters)<input class="form-control" dir="ltr" type="password" name="password" required minlength="10" maxlength="128"></label>
+<button class="btn btn-primary w-100 my-3">@(reg?"Register":"Sign in")</button>
+</form>
+<a href="@(reg?"/login":"/login?register=true")">@(reg?"Sign in":"Create account")</a>
+</main></body></html>

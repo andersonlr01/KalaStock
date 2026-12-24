@@ -1,0 +1,49 @@
+@model Dashboard
+@{
+    bool admin=User.IsInRole("Admin"), can=admin||User.IsInRole("Operator");
+    var f=Model.Filter;
+    string Link(int page)=>Url.Action("Index",new {f.Q,f.Category,f.Low,page})+"#products";
+}
+<section class="panel" id="products">
+<div class="tools">
+<h2 class="me-auto">@(f.Low?"Reorder":"Products") <small class="num">@Model.Matches</small></h2>
+<form class="search" method="get" action="/#products">
+<input type="hidden" name="low" value="@(f.Low?"true":"false")">
+<input type="search" class="form-control" name="q" value="@f.Q" placeholder="Product or barcode" aria-label="Search">
+<select class="form-select" name="category" aria-label="Category">
+<option value="">All categories</option>
+@foreach(var c in Model.Categories){<option value="@c.Id" selected="@(f.Category==c.Id)">@c.Name</option>}
+</select>
+<button class="btn btn-dark">Search</button>
+@if(f.Low||f.Category!=null||!string.IsNullOrEmpty(f.Q)){<a class="btn btn-light" href="/#products">Clear</a>}
+</form>
+<a class="btn btn-light" href="@Url.Action("Export",new {f.Q,f.Category,f.Low})">Export CSV</a>
+</div>
+<div class="table-responsive"><table class="table align-middle"><thead><tr>
+<th>Product name</th><th>GTIN</th><th>Category</th><th>Stock</th><th>Status</th>
+@if(can){<th>Adjustment</th>}@if(admin){<th>Actions</th>}
+</tr></thead><tbody>
+@foreach(var p in Model.Products){
+<tr><td><span class="initial">@p.Name.Substring(0,1)</span><b>@p.Name</b></td><td><code>@p.Code</code></td><td>@p.Category.Name</td><td><b class="num">@p.Stock</b></td>
+<td><span class="pill @(p.Stock==0?"empty":p.Stock<=p.Minimum?"short":"")">@(p.Stock==0?"Out of stock":p.Stock<=p.Minimum?"Low":"In stock")</span></td>
+@if(can){<td>
+<form method="post" action="/adjust" asp-antiforgery="true" class="d-flex gap-1 move">
+<input type="hidden" name="id" value="@p.Id">
+<input type="number" dir="ltr" name="delta" required placeholder="+/-" aria-label="Adjust stock for @p.Name" class="form-control form-control-sm">
+<button class="btn btn-sm btn-light">Apply</button></form></td>}
+@if(admin){<td><form method="post" action="/delete" asp-antiforgery="true" onsubmit="return confirm('Delete product?')">
+<input type="hidden" name="id" value="@p.Id"><a href="/?edit=@p.Id">Edit</a>
+<button class="btn btn-sm text-danger">Delete</button></form></td>}
+</tr>}
+</tbody></table></div>
+@if(Model.Products.Count==0){<p class="text-center p-4">No products found.</p>}
+
+
+
+@if(Model.Pages>1){
+<nav class="paging">
+@if(f.Page>1){<a href="@Link(f.Page-1)">Previous</a>}
+<span>Page @f.Page of @Model.Pages</span>
+@if(f.Page<Model.Pages){<a href="@Link(f.Page+1)">Next</a>}
+</nav>}
+</section>

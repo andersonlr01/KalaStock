@@ -1,0 +1,52 @@
+@model Dashboard
+@{
+    bool admin=User.IsInRole("Admin");
+    var stats=Model.Stats;
+    var name=User.Identity?.Name??"";
+    var role=admin?"Administrator":User.IsInRole("Operator")?"Operator":"Viewer";
+    var percent=stats.Total==0?0:(int)Math.Round(100d*(stats.Total-stats.Short)/stats.Total);
+}
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KalaStock | Inventory</title>
+<link rel="stylesheet" href="/bootstrap.min.css"><link rel="stylesheet" href="/site.css">
+</head>
+<body id="top">
+<aside>
+<a class="brand" href="/"><i></i> KalaStock</a>
+<nav>
+<a href="#top"><svg><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overview</a>
+<a href="#products"><svg><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 5l9 5"/></svg>Products</a>
+<a href="#history"><svg><path d="M3 8h17l-5-5M21 16H4l5 5"/></svg>Stock movements</a>
+@if(admin){
+<a href="#categories"><svg><path d="M3 6h7l3 3h8v11H3zM3 10h18"/></svg>Categories</a>
+<a href="#users"><svg><circle cx="10" cy="8" r="4"/><path d="M2 21q0-12 16  -5l1 5M18 5q6 3 0 7"/></svg>Users</a>}
+<a href="/swagger"><svg><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M14 3l-4 18"/></svg>API</a>
+</nav>
+<form method="post" action="/logout" asp-antiforgery="true" class="profile">
+<div><b dir="ltr">@name</b><small>@role</small></div><button class="btn">Sign out</button>
+</form>
+</aside>
+<main class="workspace">
+<header><div><small id="today">Inventory</small><h1>Inventory overview</h1></div>
+@if(admin){
+if(Model.Categories.Count==0){<a class="btn btn-primary" href="#categories">+ Add category</a>}
+else{<button class="btn btn-primary" onclick="document.querySelector('#editor').showModal()">@(Model.Selected==null?"+ Add product":"Edit product")</button>}}
+</header>
+@if(TempData["Error"] is string error){<div class="alert alert-danger" role="alert">@error</div>}
+@if(TempData["Success"] is string ok){<div class="alert alert-success" role="status">@ok</div>}
+<section class="stats">
+<a class="panel dark" href="/"><span>Total inventory</span><strong class="num">@stats.Units</strong><small>Units</small>
+<svg viewBox="0 0 100 100"><path d="M10 28L50 6l40 22v44L50 94 10 72zM10 28l40 22 40-22M50 50v44M30 17l40 22v18"/></svg></a>
+<a class="panel" href="/#products"><span>Products</span><strong class="num">@stats.Total</strong><small>Categories: <b class="num">@Model.Categories.Count</b></small></a>
+<a class="panel warn" href="/?low=true#products"><span>Reorder</span><strong class="num">@stats.Short</strong><small><b class="num">@stats.Empty</b> out of stock</small></a>
+<div class="panel health"><span>Healthy stock</span><div class="ring" style="--pct:@(percent)%"><b class="num">@percent</b></div></div>
+</section>
+<partial name="_Products" model="Model"/>
+<partial name="_History" model="Model"/>
+@if(admin){<partial name="_Editor" model="Model"/><partial name="_Management" model="Model"/>}
+</main>
+<script src="/site.js"></script>
+</body></html>

@@ -1,0 +1,17 @@
+@model Dashboard
+@{var current=Model.Selected;}
+<dialog id="editor" class="panel">
+<form method="post" action="/product" asp-antiforgery="true">
+<h2>@(current==null?"New product":"Edit product")</h2>
+<input type="hidden" name="Revision" value="@current?.Revision"><input type="hidden" name="id" value="@current?.Id">
+<label>Product name<input class="form-control" name="Name" value="@current?.Name" required maxlength="100"></label>
+<label>Barcode (GTIN)<input class="form-control" dir="ltr" name="Code" value="@current?.Code" required maxlength="14" inputmode="numeric"></label>
+<small id="check"></small>
+<label>Category<select class="form-select" name="CategoryId" required>
+<option value="">Select category</option>
+@foreach(var c in Model.Categories){<option value="@c.Id" selected="@(current?.CategoryId==c.Id)">@c.Name</option>}
+</select></label>
+<label>Reorder point<input class="form-control" type="number" min="0" name="Minimum" value="@(current?.Minimum??5)" required></label>
+<button class="btn btn-primary mt-3">Save</button> <a class="btn btn-light mt-3" href="/">Cancel</a>
+</form></dialog>
+@if(current!=null){<script>document.querySelector('#editor').showModal()</script>}

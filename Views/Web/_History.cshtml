@@ -1,0 +1,6 @@
+@model Dashboard
+<section class="panel" id="history"><h2>Recent movements</h2>
+<div class="table-responsive"><table class="table mt-3"><thead><tr><th>Time</th><th>Product</th><th>Change</th><th>Balance</th><th>User</th></tr></thead><tbody>
+@foreach(Movement row in Model.History){
+<tr><td><time datetime="@row.At.ToString("yyyy-MM-ddTHH:mm:ssZ")">@row.At</time></td><td>@row.ProductName</td><td><b dir="ltr" class="@(row.Delta>0?"text-success":"text-danger")">@row.Delta.ToString("+0;-0")</b></td><td>@row.Balance</td><td>@row.Actor</td></tr>}
+</tbody></table></div>@if(!Model.History.Any()){<p>No movements yet.</p>}</section>
